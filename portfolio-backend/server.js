@@ -16,6 +16,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Cached MongoDB connection for Vercel Serverless Functions
 let cachedConn = null;
@@ -47,12 +48,15 @@ app.get("/", (req, res) => {
 // Contact form submission route
 app.post("/api/contact", async (req, res) => {
   try {
-    // Ensure database is connected before running queries
     await connectDB();
 
-    const { name, email, message } = req.body;
+    const body = req.body || {};
+    const name = (body.name || body.user_name || body.fullName || "").trim();
+    const email = (body.email || body.user_email || "").trim();
+    const message = (body.message || body.user_message || "").trim();
 
     if (!name || !email || !message) {
+      console.log("Missing fields. Received body:", req.body);
       return res.status(400).json({ error: "All fields are required." });
     }
 
