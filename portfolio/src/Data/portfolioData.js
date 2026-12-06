@@ -23,7 +23,7 @@ export const STATS = [
 export const EDUCATION = [
   { t: "MCA", s: "BVIMIT, University of Mumbai", d: "Sep 2026 – 2028 (expected)" },
   { t: "B.Sc. Information Technology", s: "V.G. Vaze College, University of Mumbai", d: "2023 – 2026 · CGPA 9.02" },
-  { t: "HSC", s: "Ruia College, Mumbai", d: "2021 · 90%" },
+  { t: "HSC", s: "Ruia College, Mumbai", d: "2022 · 90%" },
 ];
 
 export const SKILLS = [
@@ -46,7 +46,7 @@ export const EXPERIENCE = [
     ],
   },
   {
-    role: "Software Developer",
+    role: "Software Developer 1",
     org: "MITR Learning and Media",
     date: "Jul 2026 – Nov 2026 · Remote",
     pts: [
