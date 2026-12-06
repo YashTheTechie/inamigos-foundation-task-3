@@ -9,17 +9,28 @@ dotenv.config();
 
 const app = express();
 
-// Middleware
-app.use(cors({ origin: process.env.CLIENT_URL || "*" }));
+// CORS configuration
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "*",
+  })
+);
 app.use(express.json());
 
-// MongoDB Connection
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("Connected to MongoDB"))
-  .catch((err) => console.error("MongoDB connection error:", err));
+// Cached MongoDB connection for Vercel Serverless Functions
+let cachedConn = null;
 
-// Nodemailer Transporter
+async function connectDB() {
+  if (cachedConn && mongoose.connection.readyState === 1) {
+    return cachedConn;
+  }
+  cachedConn = await mongoose.connect(process.env.MONGO_URI, {
+    serverSelectionTimeoutMS: 5000,
+  });
+  return cachedConn;
+}
+
+// Nodemailer Gmail SMTP transporter
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
@@ -28,56 +39,50 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Escape user input before putting it in the HTML email
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
-
-// Health Check Route
+// Health check route
 app.get("/", (req, res) => {
   res.json({ status: "Portfolio API is running" });
 });
 
-// Contact Route
+// Contact form submission route
 app.post("/api/contact", async (req, res) => {
-  const { name, email, msg } = req.body;
-
-  if (!name || !email || !msg) {
-    return res.status(400).json({ error: "All fields are required." });
-  }
-
   try {
-    const savedMessage = await Message.create({ name, email, msg });
+    // Ensure database is connected before running queries
+    await connectDB();
 
+    const { name, email, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.status(400).json({ error: "All fields are required." });
+    }
+
+    // 1. Save message to MongoDB Atlas
+    await Message.create({ name, email, message });
+
+    // 2. Send email notification to your Gmail
     await transporter.sendMail({
       from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
       to: process.env.EMAIL_USER,
       replyTo: email,
       subject: `New Portfolio Message from ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${msg}`,
+      text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
       html: `
-        <div style="font-family: sans-serif; line-height: 1.6; color: #16212c;">
-          <h2>New Portfolio Inquiry</h2>
-          <p><strong>Name:</strong> ${esc(name)}</p>
-          <p><strong>Email:</strong> <a href="mailto:${esc(email)}">${esc(email)}</a></p>
-          <hr style="border: none; border-top: 1px solid #d9e0e7;" />
-          <p style="white-space: pre-wrap;">${esc(msg)}</p>
-        </div>
+        <h3>New Contact Form Submission</h3>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Message:</strong></p>
+        <p>${message.replace(/\n/g, "<br>")}</p>
       `,
     });
 
-    res.status(201).json({
-      success: true,
-      message: "Message sent and saved!",
-      id: savedMessage._id,
-    });
+    res.status(200).json({ success: true, message: "Message sent successfully!" });
   } catch (error) {
     console.error("Contact submission error:", error);
     res.status(500).json({ error: "Failed to send message. Please try again later." });
   }
 });
 
+// Run local server only in non-production environments
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV !== "production") {
   app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
