@@ -9,7 +9,7 @@ export const PROFILE = {
   linkedin: "https://linkedin.com/in/yashdkamble",
   resume: resumePdf,
   tagline:
-    "I build React and Node.js apps for clinics, classrooms and support teams, and I like them fast, clear and easy to maintain.",
+    "I'm an aspiring software engineer creating web applications and AI tools that solve real problems and are simple to use and maintain.",
   summary:
     "Software engineering enthusiast with strong foundations in Java, data structures, OOP, DBMS, operating systems and networks. I build scalable backends, REST APIs and full-stack web apps with Node.js, React and SQL/NoSQL databases. I have solved 150+ LeetCode problems.",
 };
