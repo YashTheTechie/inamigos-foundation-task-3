@@ -3,13 +3,16 @@ import { PROFILE } from "../Data/portfolioData";
 import Section from "./Section";
 import Icon from "./Icon";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+// Remove any trailing slash so the URL is built correctly
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/$/, "");
+
+const EMPTY_FORM = { name: "", email: "", message: "" };
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", msg: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [status, setStatus] = useState({ loading: false, ok: false, error: "" });
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const send = async (e) => {
     e.preventDefault();
@@ -19,14 +22,26 @@ export default function Contact() {
       const res = await fetch(`${API_URL}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        // Field names match what server.js expects: name, email, message
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          message: form.message,
+        }),
       });
 
-      const data = await res.json();
+      // Safely parse the response (Vercel error pages may not be JSON)
+      let data = {};
+      try {
+        data = await res.json();
+      } catch {
+        /* ignore non-JSON response */
+      }
+
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
 
       setStatus({ loading: false, ok: true, error: "" });
-      setForm({ name: "", email: "", msg: "" });
+      setForm(EMPTY_FORM);
     } catch (err) {
       setStatus({ loading: false, ok: false, error: err.message });
     }
@@ -60,13 +75,20 @@ export default function Contact() {
         <form onSubmit={send}>
           <label>
             Your name
-            <input required value={form.name} onChange={set("name")} autoComplete="name" />
+            <input
+              required
+              name="name"
+              value={form.name}
+              onChange={set("name")}
+              autoComplete="name"
+            />
           </label>
           <label>
             Your email
             <input
               required
               type="email"
+              name="email"
               value={form.email}
               onChange={set("email")}
               autoComplete="email"
@@ -74,7 +96,12 @@ export default function Contact() {
           </label>
           <label>
             Message
-            <textarea required value={form.msg} onChange={set("msg")} />
+            <textarea
+              required
+              name="message"
+              value={form.message}
+              onChange={set("message")}
+            />
           </label>
 
           <button className="btn pri btn-start" type="submit" disabled={status.loading}>
