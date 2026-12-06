@@ -83,7 +83,7 @@ app.post("/api/contact", async (req, res) => {
     await connectDB();
 
     // 1. Save message to MongoDB Atlas
-    await Message.create({ name, email, message });
+    await Message.create({ name, email, msg: message });
 
     // 2. Send email notification to your Gmail
     await transporter.sendMail({
