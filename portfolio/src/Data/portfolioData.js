@@ -1,4 +1,5 @@
 import resumePdf from "../../Yash_Kamble_Developer_Resume (2).pdf";
+
 export const PROFILE = {
   name: "Yash Deepak Kamble",
   role: "Full-stack developer",
@@ -90,6 +91,14 @@ export const PROJECTS = [
     k: "Document redaction platform",
     d: "Full-stack document redaction platform featuring automated OCR scanning, PDF and image redaction, batch scanning, a manual editor, and viewable scan reports.",
     tags: ["React.js", "Vite", "Java", "Spring Boot", "PostgreSQL", "OCR"],
+    code: "https://github.com/YashTheTechie",
+    live: "",
+  },
+  {
+    t: "DriftShare",
+    k: "Real-time sharing platform",
+    d: "Real-time file, clipboard, and live chat sharing app with custom share codes and expiry presets, Markdown/LaTeX rendering, room presence, typing indicators, and a collaborative whiteboard.",
+    tags: ["React", "Tailwind CSS", "STOMP/SockJS", "WebSockets"],
     code: "https://github.com/YashTheTechie",
     live: "",
   },
